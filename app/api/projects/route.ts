@@ -12,7 +12,7 @@ export async function GET() {
     }
 
     const user = await upsertUser(session.user.email, session.user.name, session.user.image)
-    if (!user) return NextResponse.json({ projects: [], dbUnavailable: true })
+    if (!user) return NextResponse.json({ projects: [], isAuthenticated: true, dbUnavailable: true })
 
     const userProjects = await getUserProjects(user.id)
     return NextResponse.json({ projects: userProjects, isAuthenticated: true })

@@ -1,4 +1,4 @@
-import { eq, desc } from "drizzle-orm"
+import { and, desc, eq } from "drizzle-orm"
 import { getDb } from "./client"
 import { users, projects, assets, type NewProject, type NewAsset } from "./schema"
 
@@ -60,12 +60,21 @@ export async function getProjectById(projectId: string) {
   return project ?? null
 }
 
-export async function getProjectWithAssets(projectId: string) {
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
+
+/** A project with its images, only if it belongs to the account with this email. */
+export async function getOwnedProject(projectId: string, email: string) {
   const db = getDb()
-  if (!db) return null
-  const [project] = await db.select().from(projects).where(eq(projects.id, projectId)).limit(1)
+  if (!db || !UUID.test(projectId)) return null
+  const user = await getUserByEmail(email)
+  if (!user) return null
+  const [project] = await db
+    .select()
+    .from(projects)
+    .where(and(eq(projects.id, projectId), eq(projects.userId, user.id)))
+    .limit(1)
   if (!project) return null
-  const projectAssets = await db.select().from(assets).where(eq(assets.projectId, projectId))
+  const projectAssets = await getProjectAssets(projectId)
   return { ...project, assets: projectAssets }
 }
 

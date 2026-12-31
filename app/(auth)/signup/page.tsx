@@ -1,8 +1,14 @@
+import { AuthCard } from "@/components/auth/auth-card"
+
+export const metadata = { title: "Create your account — AI Memory Booth" }
+
+// Google and email links create the account on first use, so this shares the sign-in form.
 export default function SignupPage() {
   return (
-    <div className="w-full max-w-md p-8 rounded-3xl bg-white shadow-xl">
-      <h1 className="text-2xl font-bold text-center mb-6">Create your account</h1>
-      <p className="text-center text-sm text-gray-400">Auth coming in Phase 5</p>
-    </div>
+    <AuthCard
+      title="Create your account"
+      description="Save your memories and come back to them"
+      other={{ text: "Already have an account?", label: "Sign in", href: "/login" }}
+    />
   )
 }

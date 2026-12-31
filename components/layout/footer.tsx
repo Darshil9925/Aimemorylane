@@ -1,9 +1,23 @@
 import Link from "next/link"
 
 const links = {
-  Product: ["Photobooth", "Polaroids", "Disposable Camera", "Scrapbook", "Memory Pack"],
-  Company: ["About", "Blog", "Careers", "Press"],
-  Legal: ["Privacy Policy", "Terms of Service", "Cookie Policy"],
+  Create: [
+    { label: "Photobooth", href: "/create/photobooth" },
+    { label: "Polaroids", href: "/create/polaroid" },
+    { label: "Disposable Camera", href: "/create/disposable" },
+    { label: "Scrapbook", href: "/create/scrapbook" },
+    { label: "Memory Pack", href: "/create/memory-pack" },
+  ],
+  Explore: [
+    { label: "The story", href: "/story" },
+    { label: "Pricing", href: "/pricing" },
+    { label: "Sign in", href: "/login" },
+  ],
+  Legal: [
+    { label: "Privacy Policy", href: "/privacy" },
+    { label: "Cookies", href: "/privacy#cookies" },
+    { label: "Terms of Service", href: "/terms" },
+  ],
 }
 
 export function Footer() {
@@ -23,13 +37,13 @@ export function Footer() {
                 {group}
               </p>
               <ul className="space-y-2.5">
-                {items.map((item) => (
-                  <li key={item}>
+                {items.map(({ label, href }) => (
+                  <li key={href}>
                     <Link
-                      href="#"
+                      href={href}
                       className="text-sm text-gray-500 hover:text-gray-900 transition-colors"
                     >
-                      {item}
+                      {label}
                     </Link>
                   </li>
                 ))}
@@ -38,21 +52,10 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="border-t border-gray-100 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="border-t border-gray-100 pt-8">
           <p className="text-sm text-gray-400">
             © {new Date().getFullYear()} AI Memory Booth. Made with love.
           </p>
-          <div className="flex items-center gap-6">
-            {["Instagram", "TikTok", "Twitter"].map((s) => (
-              <Link
-                key={s}
-                href="#"
-                className="text-sm text-gray-400 hover:text-gray-700 transition-colors"
-              >
-                {s}
-              </Link>
-            ))}
-          </div>
         </div>
       </div>
     </footer>

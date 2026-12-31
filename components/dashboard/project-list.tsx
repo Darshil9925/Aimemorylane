@@ -45,6 +45,7 @@ function timeAgo(dateStr: string): string {
 export function ProjectList() {
   const [projects, setProjects] = useState<ProjectCard[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
 
   useEffect(() => {
@@ -52,9 +53,10 @@ export function ProjectList() {
       .then((res) => res.json())
       .then((data) => {
         setProjects(data.projects ?? [])
+        setLoadFailed(Boolean(data.error || data.dbUnavailable))
         setIsAuthenticated(data.isAuthenticated ?? false)
       })
-      .catch(() => {})
+      .catch(() => setLoadFailed(true))
       .finally(() => setIsLoading(false))
   }, [])
 
@@ -65,6 +67,16 @@ export function ProjectList() {
           <div key={i} className="h-20 rounded-2xl bg-gray-100 animate-pulse" />
         ))}
       </div>
+    )
+  }
+
+  if (loadFailed) {
+    return (
+      <EmptyState
+        icon="📭"
+        title="We can't load your memories right now"
+        description="You can still make new ones and download them. Please check back later."
+      />
     )
   }
 

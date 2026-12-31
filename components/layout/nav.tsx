@@ -85,15 +85,15 @@ export function DashboardNav() {
       </aside>
 
       {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-100 flex justify-around px-2 py-2 safe-area-inset-bottom">
-        {navItems.slice(0, 5).map((item) => {
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-100 flex px-1 py-2 safe-area-inset-bottom">
+        {navItems.map((item) => {
           const isActive = pathname === item.href
           return (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors",
+                "flex flex-1 flex-col items-center gap-0.5 py-1.5 rounded-xl transition-colors",
                 isActive ? "text-gray-900" : "text-gray-400"
               )}
             >
