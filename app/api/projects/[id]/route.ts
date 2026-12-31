@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { auth } from "@/auth"
-import { getProjectWithAssets } from "@/lib/db/queries"
+import { getOwnedProject } from "@/lib/db/queries"
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -10,7 +10,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 })
     }
 
-    const project = await getProjectWithAssets(id)
+    const project = await getOwnedProject(id, session.user.email)
     if (!project) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 })
     }
