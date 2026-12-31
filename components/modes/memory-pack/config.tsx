@@ -85,9 +85,10 @@ export function MemoryPackConfig({ onBack }: MemoryPackConfigProps) {
 
       // 3. Scrapbook page (first 6 photos)
       const { drawScrapbookPage, SCRAPBOOK_STYLES } = await import("@/lib/canvas/scrapbook")
+      const { DEFAULT_LAYOUT } = await import("@/lib/canvas/scrapbook-layouts")
       const scrapStyle = SCRAPBOOK_STYLES[0]
       const scrapCanvas = document.createElement("canvas")
-      await drawScrapbookPage(scrapCanvas, photos.slice(0, 6), scrapStyle, title || story?.title || "memories", 0)
+      await drawScrapbookPage(scrapCanvas, photos.slice(0, 6), scrapStyle, DEFAULT_LAYOUT, title || story?.title || "memories", 0)
       assets.push({ label: "📒 Scrapbook Page", url: scrapCanvas.toDataURL("image/png") })
 
       // 4. IG Story card (from the photobooth strip)

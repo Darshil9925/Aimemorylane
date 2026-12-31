@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useUploadStore } from "@/store/upload-store"
 import { SCRAPBOOK_STYLES, drawScrapbookPage, type ScrapbookStyle } from "@/lib/canvas/scrapbook"
+import { DEFAULT_LAYOUT, LAYOUT_TEMPLATES } from "@/lib/canvas/scrapbook-layouts"
 import { useCredits } from "@/hooks/use-credits"
 import { useProjectSave } from "@/hooks/use-project-save"
 import { UpgradeModal } from "@/components/ui/upgrade-modal"
@@ -16,6 +17,7 @@ interface ScrapbookConfigProps {
 export function ScrapbookConfig({ onBack }: ScrapbookConfigProps) {
   const { photos } = useUploadStore()
   const [styleId, setStyleId] = useState("travel")
+  const [layoutId, setLayoutId] = useState(DEFAULT_LAYOUT.id)
   const [title, setTitle] = useState("")
   const [isGenerating, setIsGenerating] = useState(false)
   const [generatedPages, setGeneratedPages] = useState<string[]>([])
@@ -23,6 +25,7 @@ export function ScrapbookConfig({ onBack }: ScrapbookConfigProps) {
   const { saveProject } = useProjectSave()
 
   const style = SCRAPBOOK_STYLES.find((s) => s.id === styleId)!
+  const layout = LAYOUT_TEMPLATES.find((l) => l.id === layoutId) ?? DEFAULT_LAYOUT
 
   const handleGenerate = async () => {
     const allowed = await consumeCredit()
@@ -37,7 +40,7 @@ export function ScrapbookConfig({ onBack }: ScrapbookConfigProps) {
       for (let p = 0; p < pageCount; p++) {
         const pagePhotos = photos.slice(p * photosPerPage, (p + 1) * photosPerPage)
         const canvas = document.createElement("canvas")
-        await drawScrapbookPage(canvas, pagePhotos, style, title, p)
+        await drawScrapbookPage(canvas, pagePhotos, style, layout, title, p)
         pages.push(canvas.toDataURL("image/png"))
       }
 
@@ -104,6 +107,34 @@ export function ScrapbookConfig({ onBack }: ScrapbookConfigProps) {
               <p className={cn("text-sm font-semibold", styleId === s.id ? "text-emerald-700" : "text-gray-700")}>
                 {s.name}
               </p>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Layout selector */}
+      <section className="space-y-3">
+        <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest">Layout</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {LAYOUT_TEMPLATES.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              aria-pressed={layoutId === l.id}
+              disabled={isGenerating}
+              onClick={() => { setLayoutId(l.id); setGeneratedPages([]) }}
+              className={cn(
+                "p-3 rounded-2xl border text-left transition-all disabled:opacity-50",
+                layoutId === l.id
+                  ? "border-emerald-400 bg-emerald-50 shadow-sm"
+                  : "border-gray-200 hover:border-gray-300"
+              )}
+            >
+              <span className="text-lg" aria-hidden="true">{l.emoji}</span>
+              <p className={cn("mt-1 text-sm font-semibold", layoutId === l.id ? "text-emerald-700" : "text-gray-700")}>
+                {l.name}
+              </p>
+              <p className="text-xs text-gray-400 leading-snug">{l.description}</p>
             </button>
           ))}
         </div>
