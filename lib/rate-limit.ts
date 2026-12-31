@@ -18,6 +18,8 @@
  */
 
 import type { NextRequest } from "next/server"
+import { getClientIP, hashIP, verifyGuestToken } from "@/lib/auth/guest"
+import { redis } from "@/lib/redis"
 
 const FREE_DAILY_LIMIT = 3
 const IP_DAILY_LIMIT = 15 // ~5 people per shared IP
@@ -35,25 +37,9 @@ function todayUTC(): string {
   return new Date().toISOString().slice(0, 10) // "2026-05-31"
 }
 
-// ── Upstash client (lazy, only initialised when env vars are present) ────────
-
-let _redis: import("@upstash/redis").Redis | null = null
-
-function getRedis() {
-  if (_redis) return _redis
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!url || !token) return null
-  const { Redis } = require("@upstash/redis") as typeof import("@upstash/redis")
-  _redis = new Redis({ url, token })
-  return _redis
-}
-
 // ── Core increment + check ───────────────────────────────────────────────────
 
 async function incrementKey(key: string, limit: number): Promise<{ allowed: boolean; count: number }> {
-  const redis = getRedis()
-
   if (!redis) {
     // No Redis configured — allow all (dev mode)
     return { allowed: true, count: 0 }
@@ -67,7 +53,6 @@ async function incrementKey(key: string, limit: number): Promise<{ allowed: bool
 }
 
 async function peekKey(key: string): Promise<number> {
-  const redis = getRedis()
   if (!redis) return 0
   const val = await redis.get<number>(key)
   return val ?? 0
@@ -181,7 +166,6 @@ export function getIdentifiers(req: NextRequest): {
   guestId: string | null
   ipHash: string | null
 } {
-  const { verifyGuestToken, hashIP, getClientIP } = require("@/lib/auth/guest")
   const raw = req.cookies.get("mb_guest")?.value ?? null
   const guestId = raw ? verifyGuestToken(raw) : null
   const ip = getClientIP(req)
